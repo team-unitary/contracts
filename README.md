@@ -1,0 +1,126 @@
+# Unitary contracts
+
+Smart contracts for **Unitary**: one compute credit, **CC**, on Robinhood Chain. Users buy CC with USDG, ETH or stock tokens and spend it by the minute on GPU rentals and 24/7 AI agent hosting.
+
+- 1 CC = $0.01, fixed. ERC-20, 18 decimals.
+- Solidity 0.8.28, Hardhat 3, OpenZeppelin 5.
+- Live on Robinhood Chain mainnet (`4663`) and testnet (`46630`).
+
+## Contracts
+
+| Contract | What it does |
+|---|---|
+| `ComputeCredit` | The CC token. Only `CreditVault` and `PayoutVault` can mint it. |
+| `CreditVault` | Sells CC for USDG at 1 USDG = 100 CC. USDG goes straight to the treasury. Holds the deposit caps. |
+| `PaymentRouter` | Takes ETH or an allowlisted token, swaps it to USDG on Uniswap v3 and mints CC in the same transaction. Reverts if the output is below the reviewed minimum or the quote has expired. |
+| `PricingConfig` | CC-per-minute price of every GPU listing, plus the supplier share and payout settings. |
+| `JobEscrow` | Locks credits for a rental, burns what was used on each settlement, and refunds the rest on close. |
+| `BonusLedger` | Non-transferable bonus credits. Spent before CC, capped per day onchain. |
+| `SupplierRegistry` | Community GPU nodes: owner, status and reputation. |
+| `PayoutVault` | Supplier earnings. Claim as CC at once with a bonus, or as USDG after a hold period. |
+
+`contracts/mocks/` holds test doubles (USDG, stock tokens, WETH, a Uniswap v3 router and quoter). They are used on local chains and on testnet, never on mainnet.
+
+## Life of a rental
+
+1. The user calls `JobEscrow.openJob(listingId, minutes, specRef)`. Bonus credits are locked first, then CC.
+2. While the machine runs, the settler calls `settle` every 15 minutes. Used credits are burned.
+3. On stop, `closeJob` returns the unused credits and emits a `JobReceipt` event.
+4. If the machine never starts, `cancelJob` refunds everything.
+
+### Guarantees for users
+
+- The settler can never bill more than what is locked, and never move the meter backwards.
+- If the platform goes silent, the user calls `requestClose` and, 30 minutes later, `forceClose`. The remaining credits return to their wallet. This works even while the contracts are paused.
+- No backend key can mint CC or move user funds.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| Admin (multisig) | Pause, set economics and caps, grant roles |
+| Settler | Settle, close and cancel jobs |
+| Bonus granter | Grant bonus credits, up to the daily cap |
+| Oracle | Activate or pause community nodes |
+| Rate setter | Write listing prices |
+
+`scripts/handover.ts` moves every admin role to a multisig and removes the deployer. It checks the result onchain before it finishes.
+
+## Deployments
+
+### Mainnet (chain 4663)
+
+| Contract | Address |
+|---|---|
+| ComputeCredit (CC) | `0xad0dec421fb1d92f8cd4261f8ca9cd963a1e00b3` |
+| CreditVault | `0x635be545177a580fa98442c3e1cf46b92db87dc8` |
+| PaymentRouter | `0x3e72c12c1bf65f160a89f39f1aefca053c27d0ec` |
+| PricingConfig | `0x9fa34a14cadfa0582e33e194175d959b13dc1e26` |
+| JobEscrow | `0xf9c05bd562d398497d2fecb6326dbe53a4c0525d` |
+| BonusLedger | `0x5100634fa6c9e415a9dd377f72283dbf36c8926f` |
+| SupplierRegistry | `0x4d04e97da2c00e3451651d458e461907068ed35b` |
+| PayoutVault | `0x417defeeeeac73b928b24279bbfdee13dc01cc8c` |
+
+Full records, including the payment tokens, the Uniswap addresses and the role holders, are in [`deployments/`](deployments): `robinhoodMainnet.json` and `robinhoodTestnet.json`.
+
+Testnet has no stock tokens and no Uniswap, so the testnet deployment uses the mocks with the same interface.
+
+## Develop
+
+Needs Node 24 or newer.
+
+```bash
+npm install
+npx hardhat test
+```
+
+Local chain:
+
+```bash
+npx hardhat node          # terminal 1
+npm run deploy:local      # terminal 2
+```
+
+After any contract change, re-export the ABIs in [`abi/`](abi):
+
+```bash
+npm run abi
+```
+
+## Deploy
+
+Copy the example env file for the network and fill in the role addresses:
+
+```bash
+cp .env.testnet.example .env.testnet
+npx hardhat keystore set DEPLOYER_PRIVATE_KEY
+npm run deploy:testnet
+```
+
+The deployer key lives in the Hardhat keystore, never in a file.
+
+Before a mainnet deploy, rehearse the whole launch on an in-memory copy of mainnet. It sends nothing to the real chain and needs no key:
+
+```bash
+npx hardhat run scripts/rehearse-mainnet.ts --network mainnetFork
+```
+
+The mainnet deploy itself needs `CONFIRM_MAINNET=yes` in `.env.mainnet` and both deposit caps set.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `contracts/` | Solidity sources |
+| `test/` | Hardhat tests (viem + node:test) |
+| `scripts/` | Deploy, mainnet rehearsal, multisig handover, ABI export |
+| `abi/` | Exported ABIs for apps and backends |
+| `deployments/` | Addresses per network |
+
+## Security
+
+To report a vulnerability, email **contact@unitary.cloud** with the subject "Security". Please do not open a public issue.
+
+## License
+
+Proprietary, all rights reserved. See [LICENSE](LICENSE).
