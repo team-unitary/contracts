@@ -1,5 +1,7 @@
 # Unitary contracts
 
+[![Unitary on HEY Research Lab](https://heyresearch.xyz/api/badge/unitary)](https://heyresearch.xyz/project/unitary?utm_source=badge&utm_medium=readme)
+
 Smart contracts for **Unitary**: one compute credit, **CC**, on Robinhood Chain. Users buy CC with USDG, ETH or stock tokens and spend it by the minute on GPU rentals and 24/7 AI agent hosting.
 
 - 1 CC = $0.01, fixed. ERC-20, 18 decimals.
