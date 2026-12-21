@@ -89,10 +89,21 @@ npm run abi
 
 ## Deploy
 
-Copy the example env file for the network and fill in the role addresses:
+Create a local settings file for the network. It is git-ignored and never committed. It holds public addresses and limits only:
+
+| Setting | What |
+|---|---|
+| `RH_TESTNET_RPC_URL` / `RH_MAINNET_RPC_URL` | RPC endpoint of the network |
+| `USDG_ADDRESS` | USDG token address (mainnet only; testnet deploys a mock) |
+| `TREASURY_ADDRESS` | Where USDG paid for credits goes |
+| `SETTLER_ADDRESS`, `BONUS_GRANTER_ADDRESS`, `ORACLE_ADDRESS`, `RATE_SETTER_ADDRESS` | The four operational roles, one address each |
+| `BONUS_DAILY_CAP_CC` | Daily limit on bonus credits |
+| `DEPOSIT_CAP_USDG`, `MAX_PURCHASE_USDG` | Launch deposit limits, in whole USDG (required on mainnet) |
+| `MIN_PURCHASE_USDG` | Smallest deposit; leave unset for the contract default |
+
+Write them one per line as `NAME=value` in `.env.testnet` (or `.env.mainnet`), then:
 
 ```bash
-cp .env.testnet.example .env.testnet
 npx hardhat keystore set DEPLOYER_PRIVATE_KEY
 npm run deploy:testnet
 ```

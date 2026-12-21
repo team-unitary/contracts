@@ -4,7 +4,6 @@ cache/
 dist/
 .env
 .env.*
-!.env.*.example
 deployments/localhost.json
 ignition/deployments/chain-31337/
 *.log
