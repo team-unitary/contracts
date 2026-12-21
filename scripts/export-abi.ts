@@ -13,6 +13,8 @@ const names = [
   "SupplierRegistry",
   "PayoutVault",
   "JobEscrow",
+  "UntrVault",
+  "UntrPayout",
 ];
 mkdirSync(join(root, "abi"), { recursive: true });
 for (const n of names) {

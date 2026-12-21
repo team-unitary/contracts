@@ -20,6 +20,8 @@ Smart contracts for **Unitary**: one compute credit, **CC**, on Robinhood Chain.
 | `BonusLedger` | Non-transferable bonus credits. Spent before CC, capped per day onchain. |
 | `SupplierRegistry` | Community GPU nodes: owner, status and reputation. |
 | `PayoutVault` | Supplier earnings. Claim as CC at once with a bonus, or as USDG after a hold period. |
+| `UntrVault` | Burns UNTR from the user's wallet and mints CC at the reviewed value plus a bonus. Needs a signed quote and enforces per-deposit, daily and total caps onchain. |
+| `UntrPayout` | A supplier hands in the USDG they claimed and receives UNTR at a signed quote, bounded onchain by a price floor and per-payout and daily caps. |
 
 `contracts/mocks/` holds test doubles (USDG, stock tokens, WETH, a Uniswap v3 router and quoter). They are used on local chains and on testnet, never on mainnet.
 
@@ -54,14 +56,17 @@ Smart contracts for **Unitary**: one compute credit, **CC**, on Robinhood Chain.
 
 | Contract | Address |
 |---|---|
-| ComputeCredit (CC) | `0xad0dec421fb1d92f8cd4261f8ca9cd963a1e00b3` |
-| CreditVault | `0x635be545177a580fa98442c3e1cf46b92db87dc8` |
-| PaymentRouter | `0x3e72c12c1bf65f160a89f39f1aefca053c27d0ec` |
-| PricingConfig | `0x9fa34a14cadfa0582e33e194175d959b13dc1e26` |
-| JobEscrow | `0xf9c05bd562d398497d2fecb6326dbe53a4c0525d` |
-| BonusLedger | `0x5100634fa6c9e415a9dd377f72283dbf36c8926f` |
-| SupplierRegistry | `0x4d04e97da2c00e3451651d458e461907068ed35b` |
-| PayoutVault | `0x417defeeeeac73b928b24279bbfdee13dc01cc8c` |
+| ComputeCredit (CC) | `0xea54f58c35ee4524a6e72154ec12557967bc8996` |
+| CreditVault | `0x1c19261bcd8f1978e743f173e3839f5d905c5246` |
+| PaymentRouter | `0x46092c5a377cb7db0e5e029f462b282c98c9f6d0` |
+| PricingConfig | `0x155489d514a2a303aaf8319c4ddb78092918518f` |
+| JobEscrow | `0xf245dab9a6c16ef5f0e879e46371b3eeb91ad808` |
+| BonusLedger | `0x3b33550f000a9c09a3db60886e31191dc4dbfd57` |
+| SupplierRegistry | `0x94cc6e8ba48f8f4d97b051ca76b5232c357c7ade` |
+| PayoutVault | `0x23ba1389c03037cef7895438f1fcc06b032d4728` |
+| UNTR (the Unitary token) | `0x638d22df6f049a1c56abe9ab0e72a561a14a8680` |
+| UntrVault | `0x77c07b2e1d34ff6a2c1ff0d1e46b4a2989ece70c` |
+| UntrPayout | `0x0496c5f6eeae21a87f49d68678b27f18a71daf55` |
 
 Full records, including the payment tokens, the Uniswap addresses and the role holders, are in [`deployments/`](deployments): `robinhoodMainnet.json` and `robinhoodTestnet.json`.
 
